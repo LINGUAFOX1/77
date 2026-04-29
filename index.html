@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dailyflow | Your Zen Workspace</title>
+    <style>
+        /* --- CORE DESIGN --- */
+        :root {
+            --sidebar-bg: #3a5a40;
+            --main-bg: #f2f7f2;
+            --card-bg: #ffffff;
+            --primary-green: #588157;
+            --text-dark: #344e41;
+            --accent-yellow: #f4d35e;
+            --radius: 20px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+        body { background-color: var(--main-bg); color: var(--text-dark); display: flex; min-height: 100vh; overflow: hidden; }
+
+        /* --- SIDEBAR --- */
+        aside {
+            width: 250px; background: var(--sidebar-bg); padding: 35px 0;
+            display: flex; flex-direction: column; color: white;
+            position: fixed; height: 100vh; left: 0; top: 0;
+        }
+        .logo { font-size: 1.5rem; font-weight: bold; padding: 0 25px; margin-bottom: 30px; }
+        .nav-btn {
+            padding: 15px 25px; display: flex; align-items: center; gap: 15px;
+            cursor: pointer; border: none; background: none; width: 100%; 
+            color: rgba(255,255,255,0.7); text-align: left; font-size: 0.95rem; transition: 0.2s;
+        }
+        .nav-btn:hover, .nav-btn.active { background: rgba(255,255,255,0.1); color: white; border-left: 5px solid var(--accent-yellow); }
+        .bunny-art { margin-top: auto; text-align: center; font-size: 3.5rem; padding-bottom: 20px; }
+
+        /* --- CONTENT AREA --- */
+        main { flex: 1; margin-left: 250px; padding: 40px; height: 100vh; overflow-y: auto; }
+        header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        .user-pill { display: flex; align-items: center; gap: 10px; font-weight: bold; }
+        .pfp { width: 40px; height: 40px; border-radius: 50%; background: white; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; border: 2px solid var(--primary-green); }
+
+        /* --- VIEWS --- */
+        .page-view { display: none; animation: fadeIn 0.4s ease; }
+        .page-view.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- BENTO STYLE --- */
+        .grid { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
+        .card { background: var(--card-bg); border-radius: var(--radius); padding: 25px; box-shadow: 0 4px 20px rgba(0,0,0,0.04); margin-bottom: 20px; border: 1px solid #e0ede0; }
+        .card h2 { color: var(--primary-green); font-size: 1.1rem; margin-bottom: 15px; display: flex; align-items: center; gap: 10px; }
+
+        /* --- INPUTS --- */
+        .btn-green { background: var(--primary-green); color: white; border: none; padding: 12px 20px; border-radius: 12px; cursor: pointer; font-weight: 600; transition: 0.3s; }
+        .btn-green:hover { filter: brightness(1.1); transform: scale(1.02); }
+        input { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 12px; margin-bottom: 10px; outline: none; }
+        .list-item { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid #f2f7f2; }
+        .list-item.done span { text-decoration: line-through; opacity: 0.5; }
+
+        /* --- POMODORO FIXED --- */
+        .pomodoro-box { text-align: center; }
+        .timer-svg { transform: rotate(-90deg); filter: drop-shadow(0 0 5px rgba(0,0,0,0.05)); }
+        #timer-display { font-size: 2.2rem; font-weight: 800; color: var(--text-dark); position: relative; top: -110px; display: block; }
+
+        /* --- BREATHING FEATURE --- */
+        .breathing-box { height: 400px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+        .breath-circle { 
+            width: 100px; height: 100px; background: rgba(88, 129, 87, 0.2); 
+            border: 4px solid var(--primary-green); border-radius: 50%;
+            transition: all 4s ease-in-out;
+            display: flex; align-items: center; justify-content: center; font-weight: bold;
+        }
+        .breath-circle.inhale { transform: scale(2.5); background: rgba(88, 129, 87, 0.4); }
+        .breath-circle.exhale { transform: scale(1); background: rgba(88, 129, 87, 0.2); }
+        #breath-text { margin-top: 100px; font-size: 1.5rem; font-weight: 600; color: var(--primary-green); }
+
+        /* --- SETTINGS: AVATARS --- */
+        .avatar-options { display: flex; gap: 10px; margin-top: 10px; }
+        .avatar-choice { padding: 10px; border: 2px solid #eee; border-radius: 12px; cursor: pointer; text-align: center; flex: 1; transition: 0.2s; }
+        .avatar-choice.selected { border-color: var(--primary-green); background: #f0f7f0; }
+    </style>
+</head>
+<body>
+
+    <aside>
+        <div class="logo">🌿 Dailyflow</div>
+        <button class="nav-btn active" onclick="nav('dashboard', this)">🏠 Dashboard</button>
+        <button class="nav-btn" onclick="nav('tasks', this)">📋 To-Do List</button>
+        <button class="nav-btn" onclick="nav('sports', this)">⚽ Sports</button>
+        <button class="nav-btn" onclick="nav('breathing', this)">🧘 Breathing Room</button>
+        <button class="nav-btn" onclick="nav('journal', this)">✍️ Feelings</button>
+        <button class="nav-btn" onclick="nav('settings', this)">⚙️ Settings</button>
+        <div class="bunny-art">🐰</div>
+    </aside>
+
+    <main>
+        <header>
+            <h1 id="view-title">Dashboard</h1>
+            <div class="user-pill">
+                <div class="pfp" id="header-pfp">👧</div>
+                <span id="header-name">Sarah J.</span>
+            </div>
+        </header>
+
+        <!-- DASHBOARD -->
+        <section id="view-dashboard" class="page-view active">
+            <div class="grid">
+                <div>
+                    <div class="card">
+                        <h2>📝 Quick Win</h2>
+                        <input type="text" id="dash-in" placeholder="Next step...">
+                        <button class="btn-green" onclick="addItem('tasks', 'dash-in')">Add</button>
+                        <div id="dash-list" style="margin-top:15px"></div>
+                    </div>
+                    <div class="card">
+                        <h2>💧 Water Today</h2>
+                        <div id="water-row" style="display:flex; gap:8px; margin-bottom:15px"></div>
+                        <button class="btn-green" style="width:100%" onclick="addWater()">Drink a Glass</button>
+                    </div>
+                </div>
+                <div class="card pomodoro-box">
+                    <h2>⏱️ Focus</h2>
+                    <svg width="160" height="160" class="timer-svg">
+                        <circle cx="80" cy="80" r="70" fill="none" stroke="#eee" stroke-width="10"/>
+                        <circle id="p-ring" cx="80" cy="80" r="70" fill="none" stroke="#588157" stroke-width="10" stroke-dasharray="440" stroke-dashoffset="0" stroke-linecap="round"/>
+                    </svg>
+                    <span id="timer-display">25:00</span>
+                    <div style="display:flex; gap:10px; margin-top:-70px;">
+                        <button class="btn-green" style="flex:2" onclick="toggleTimer()" id="p-btn">Start</button>
+                        <button class="btn-green" style="flex:1; background:#f4f4f4; color:#333" onclick="resetTimer()">↺</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- BREATHING ROOM -->
+        <section id="view-breathing" class="page-view">
+            <div class="card breathing-box">
+                <div id="breath-circle" class="breath-circle">🍃</div>
+                <div id="breath-text">Ready to begin?</div>
+                <button class="btn-green" style="margin-top:20px" onclick="toggleBreathing()" id="breath-btn">Start Meditation</button>
+            </div>
+        </section>
+
+        <!-- TASKS -->
+        <section id="view-tasks" class="page-view">
+            <div class="card">
+                <h2>📋 All Tasks</h2>
+                <input type="text" id="full-in" placeholder="A new goal...">
+                <button class="btn-green" onclick="addItem('tasks', 'full-in')">Add Task</button>
+                <div id="full-list" style="margin-top:20px"></div>
+            </div>
+        </section>
+
+        <!-- SPORTS -->
+        <section id="view-sports" class="page-view">
+            <div class="card">
+                <h2>⚽ Sports & Drills</h2>
+                <input type="text" id="sport-in" placeholder="New drill (e.g. Sprinting)...">
+                <button class="btn-green" onclick="addItem('sports', 'sport-in')">Add Drill</button>
+                <div id="sport-list" style="margin-top:20px"></div>
+            </div>
+        </section>
+
+        <!-- JOURNAL -->
+        <section id="view-journal" class="page-view">
+            <div class="card">
+                <h2>✍️ Feelings</h2>
+                <textarea id="journal-in" rows="5" placeholder="Today I felt..."></textarea>
+                <button class="btn-green" style="width:100%" onclick="saveJournal()">Record Memory</button>
+                <div id="journal-history" style="margin-top:20px"></div>
+            </div>
+        </section>
+
+        <!-- SETTINGS -->
+        <section id="view-settings" class="page-view">
+            <div class="card">
+                <h2>⚙️ Settings</h2>
+                <label>Your Name</label>
+                <input type="text" id="set-name" oninput="saveSet()">
+                <label style="display:block; margin: 15px 0 5px">Select Avatar</label>
+                <div class="avatar-options" id="avatar-list">
+                    <!-- Loaded via JS -->
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        /* --- STATE --- */
+        let state = JSON.parse(localStorage.getItem('df_v4')) || {
+            tasks: [], sports: [], journal: [], 
+            water: 0, pfp: '👧', name: 'Sarah J.'
+        };
+
+        function save() { localStorage.setItem('df_v4', JSON.stringify(state)); render(); }
+
+        /* --- NAVIGATION --- */
+        function nav(id, btn) {
+            document.querySelectorAll('.page-view').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('view-' + id).classList.add('active');
+            btn.classList.add('active');
+            document.getElementById('view-title').innerText = id.charAt(0).toUpperCase() + id.slice(1);
+        }
+
+        /* --- POMODORO (FIXED) --- */
+        let pSecs = 1500;
+        let pActive = false;
+        let pInt;
+
+        function toggleTimer() {
+            const btn = document.getElementById('p-btn');
+            if (pActive) {
+                clearInterval(pInt);
+                btn.innerText = "Resume";
+            } else {
+                btn.innerText = "Pause";
+                pInt = setInterval(() => {
+                    pSecs--;
+                    updateTimerUI();
+                    if (pSecs <= 0) {
+                        clearInterval(pInt);
+                        alert("Session complete! Time to rest.");
+                        resetTimer();
+                    }
+                }, 1000);
+            }
+            pActive = !pActive;
+        }
+
+        function updateTimerUI() {
+            const m = Math.floor(pSecs / 60);
+            const s = pSecs % 60;
+            document.getElementById('timer-display').innerText = `${m}:${s < 10 ? '0' + s : s}`;
+            const offset = 440 - (pSecs / 1500) * 440;
+            document.getElementById('p-ring').style.strokeDashoffset = offset;
+        }
+
+        function resetTimer() {
+            clearInterval(pInt);
+            pActive = false;
+            pSecs = 1500;
+            updateTimerUI();
+            document.getElementById('p-btn').innerText = "Start";
+        }
+
+        /* --- BREATHING FEATURE --- */
+        let breathActive = false;
+        let breathInt;
+        function toggleBreathing() {
+            const circle = document.getElementById('breath-circle');
+            const txt = document.getElementById('breath-text');
+            const btn = document.getElementById('breath-btn');
+            
+            if (breathActive) {
+                clearInterval(breathInt);
+                breathActive = false;
+                btn.innerText = "Start Meditation";
+                txt.innerText = "Ready to begin?";
+                circle.className = "breath-circle";
+            } else {
+                breathActive = true;
+                btn.innerText = "Stop Session";
+                startBreathingCycle(circle, txt);
+                breathInt = setInterval(() => startBreathingCycle(circle, txt), 12000);
+            }
+        }
+
+        function startBreathingCycle(circle, txt) {
+            txt.innerText = "Inhale Deeply...";
+            circle.className = "breath-circle inhale";
+            setTimeout(() => { txt.innerText = "Hold..."; }, 4000);
+            setTimeout(() => { 
+                txt.innerText = "Exhale Slowly...";
+                circle.className = "breath-circle exhale"; 
+            }, 6000);
+            setTimeout(() => { txt.innerText = "Hold..."; }, 10000);
+        }
+
+        /* --- LIST LOGIC --- */
+        function addItem(type, inId) {
+            const val = document.getElementById(inId).value;
+            if(!val) return;
+            state[type].push({ text: val, done: false });
+            document.getElementById(inId).value = '';
+            save();
+        }
+        function toggle(type, i) { state[type][i].done = !state[type][i].done; save(); }
+        function del(type, i) { state[type].splice(i, 1); save(); }
+        function addWater() { if(state.water < 8) state.water++; save(); }
+
+        /* --- SETTINGS & JOURNAL --- */
+        function saveSet() { state.name = document.getElementById('set-name').value; save(); }
+        function pickPfp(emoji) { state.pfp = emoji; save(); }
+        function saveJournal() {
+            const val = document.getElementById('journal-in').value;
+            if(!val) return;
+            state.journal.unshift({ date: new Date().toLocaleDateString(), text: val });
+            document.getElementById('journal-in').value = '';
+            save();
+        }
+
+        /* --- MASTER RENDER --- */
+        function render() {
+            document.getElementById('header-name').innerText = state.name;
+            document.getElementById('header-pfp').innerText = state.pfp;
+            document.getElementById('set-name').value = state.name;
+
+            const tList = (arr, el) => {
+                const target = document.getElementById(el);
+                if(!target) return;
+                target.innerHTML = arr.map((item, i) => `
+                    <div class="list-item ${item.done ? 'done' : ''}">
+                        <input type="checkbox" ${item.done ? 'checked' : ''} onclick="toggle('${arr === state.tasks ? 'tasks' : 'sports'}', ${i})">
+                        <span style="flex:1">${item.text}</span>
+                        <button onclick="del('${arr === state.tasks ? 'tasks' : 'sports'}', ${i})" style="border:none;background:none;cursor:pointer">🗑️</button>
+                    </div>`).join('');
+            };
+            tList(state.tasks, 'dash-list');
+            tList(state.tasks, 'full-list');
+            tList(state.sports, 'sport-list');
+
+            const wRow = document.getElementById('water-row');
+            wRow.innerHTML = '';
+            for(let i=0; i<8; i++) {
+                const g = document.createElement('div');
+                g.style = `width:25px; height:35px; border:2px solid #a2d2ff; border-radius:0 0 8px 8px; background:${i < state.water ? '#a2d2ff' : 'none'}`;
+                wRow.appendChild(g);
+            }
+
+            document.getElementById('journal-history').innerHTML = state.journal.map(j => `
+                <div style="background:#fffcf0; padding:10px; margin-bottom:10px; border-radius:10px">
+                    <small>${j.date}</small><br>${j.text}
+                </div>`).join('');
+
+            const avatars = ['🐱','🐻','🦉','👧','👦'];
+            document.getElementById('avatar-list').innerHTML = avatars.map(a => `
+                <div class="avatar-choice ${state.pfp === a ? 'selected' : ''}" onclick="pickPfp('${a}')">${a}</div>
+            `).join('');
+        }
+
+        window.onload = () => { render(); updateTimerUI(); };
+    </script>
+</body>
+</html>
